@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>교실 TV용 랜덤 학생 뽑기</title>
+
+  <!-- 인터넷이 되는 환경에서는 Pretendard 웹폰트가 적용됩니다. 인터넷이 안 되어도 기본 한글 글꼴로 정상 작동합니다. -->
+  <link rel="stylesheet" as="style" crossorigin
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --pink-bg-1: #ffe0ef;
+      --pink-bg-2: #ffc1dc;
+      --pink-bg-3: #ff8fc1;
+      --hot-pink: #ff2f86;
+      --deep-pink: #c2185b;
+      --purple: #7b2cff;
+      --yellow: #ffd93d;
+      --orange: #ff6b00;
+      --blue: #246bfe;
+      --green: #00a86b;
+      --dark: #2b1024;
+      --white: #ffffff;
+      --soft-panel: rgba(255, 255, 255, 0.94);
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
+      min-height: 100vh;
+      color: var(--dark);
+      padding: 20px;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(255, 255, 255, 0.88), transparent 19%),
+        radial-gradient(circle at 88% 8%, rgba(255, 217, 61, 0.50), transparent 22%),
+        radial-gradient(circle at 90% 86%, rgba(123, 44, 255, 0.22), transparent 26%),
+        linear-gradient(135deg, var(--pink-bg-1) 0%, var(--pink-bg-2) 48%, var(--pink-bg-3) 100%);
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1540px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      background: linear-gradient(135deg, #ff2f86, #c2185b);
+      color: white;
+      border-radius: 34px;
+      padding: 28px 24px;
+      box-shadow: 0 16px 34px rgba(194, 24, 91, 0.32);
+      margin-bottom: 18px;
+      border: 6px solid rgba(255, 255, 255, 0.70);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.4rem, 4.7vw, 5.2rem);
+      font-weight: 1000;
+      letter-spacing: -0.055em;
+      text-shadow: 0 5px 13px rgba(0,0,0,0.22);
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      font-size: clamp(1.15rem, 1.9vw, 2.1rem);
+      font-weight: 900;
+      color: #fff6b0;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(360px, 0.9fr) minmax(540px, 1.5fr) minmax(370px, 0.95fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--soft-panel);
+      border-radius: 30px;
+      padding: 24px;
+      box-shadow: 0 18px 38px rgba(116, 22, 71, 0.17);
+      border: 5px solid rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(3px);
+    }
+
+    .section-title {
+      display: inline-block;
+      font-size: clamp(1.25rem, 1.65vw, 1.9rem);
+      font-weight: 1000;
+      color: #8a0040;
+      margin: 0 0 14px;
+      background: #ffe6f2;
+      border: 4px solid #ffb0d2;
+      border-radius: 999px;
+      padding: 10px 18px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 230px;
+      resize: vertical;
+      border: 5px solid #ff9aca;
+      border-radius: 24px;
+      padding: 18px;
+      font-size: clamp(1.15rem, 1.35vw, 1.55rem);
+      line-height: 1.55;
+      outline: none;
+      font-family: inherit;
+      background: #fff7fb;
+      color: var(--dark);
+      font-weight: 750;
+    }
+
+    textarea:focus {
+      border-color: var(--hot-pink);
+      background: white;
+      box-shadow: 0 0 0 8px rgba(255, 47, 134, 0.16);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    button {
+      font-size: clamp(1.1rem, 1.35vw, 1.65rem);
+      font-weight: 1000;
+      padding: 17px 26px;
+      border: none;
+      border-radius: 999px;
+      color: white;
+      cursor: pointer;
+      transition: 0.18s;
+      font-family: inherit;
+      letter-spacing: -0.03em;
+      min-height: 62px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.56;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #ff2f86, #ff7ab9);
+      box-shadow: 0 12px 26px rgba(255, 47, 134, 0.36);
+      font-size: clamp(1.45rem, 2vw, 2.25rem);
+      padding: 23px 44px;
+      min-height: 82px;
+      border: 5px solid rgba(255,255,255,0.55);
+    }
+
+    .secondary {
+      background: linear-gradient(135deg, #00a86b, #23c98f);
+      box-shadow: 0 10px 24px rgba(0, 168, 107, 0.28);
+    }
+
+    .reset {
+      background: linear-gradient(135deg, #7b2cff, #a56cff);
+      box-shadow: 0 10px 24px rgba(123, 44, 255, 0.26);
+    }
+
+    .danger {
+      background: linear-gradient(135deg, #5c4b56, #8d7482);
+      box-shadow: 0 10px 22px rgba(70, 78, 94, 0.22);
+    }
+
+    .sound {
+      background: linear-gradient(135deg, #ffb000, #ffd93d);
+      color: #4a2800;
+      box-shadow: 0 10px 22px rgba(255, 176, 0, 0.26);
+    }
+
+    .help {
+      background: #fff6fb;
+      border-left: 10px solid var(--hot-pink);
+      border-radius: 20px;
+      padding: 16px 18px;
+      margin-top: 16px;
+      font-size: clamp(1rem, 1.2vw, 1.35rem);
+      line-height: 1.65;
+      font-weight: 800;
+      color: #5a1235;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-card {
+      background: linear-gradient(180deg, #ffffff, #fff0f7);
+      border: 5px solid #ffb6d7;
+      border-radius: 26px;
+      padding: 15px 10px;
+      text-align: center;
+    }
+
+    .summary-label {
+      color: #7b3154;
+      font-size: clamp(0.95rem, 1.1vw, 1.35rem);
+      font-weight: 950;
+      margin-bottom: 4px;
+    }
+
+    .summary-number {
+      color: var(--deep-pink);
+      font-size: clamp(2rem, 3vw, 4rem);
+      font-weight: 1000;
+      line-height: 1;
+    }
+
+    .stage-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 680px;
+    }
+
+    .result-box {
+      min-height: 340px;
+      border: 9px dashed #ff6daf;
+      border-radius: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0 16px;
+      background:
+        radial-gradient(circle at center, #ffffff 0%, #fff5fb 42%, #ffe0f0 100%);
+      text-align: center;
+      padding: 28px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .result-box::before {
+      content: "❤";
+      position: absolute;
+      font-size: 12rem;
+      color: rgba(255, 47, 134, 0.15);
+      top: -24px;
+      left: 20px;
+      transform: rotate(-16deg);
+    }
+
+    .result-box::after {
+      content: "★";
+      position: absolute;
+      font-size: 10rem;
+      color: rgba(255, 217, 61, 0.42);
+      right: 26px;
+      bottom: -24px;
+      transform: rotate(16deg);
+    }
+
+    #result {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(3.5rem, 7.2vw, 8.8rem);
+      font-weight: 1000;
+      color: var(--deep-pink);
+      word-break: keep-all;
+      line-height: 1.05;
+      letter-spacing: -0.075em;
+      text-shadow:
+        0 7px 0 rgba(255,255,255,0.92),
+        0 15px 30px rgba(194, 24, 91, 0.25);
+    }
+
+    .rolling {
+      animation: shake 0.08s infinite;
+      color: var(--purple) !important;
+      text-shadow:
+        0 7px 0 rgba(255,255,255,0.94),
+        0 15px 30px rgba(123, 44, 255, 0.30) !important;
+    }
+
+    .winner {
+      animation: winnerPop 0.82s ease-out;
+      color: #ff006e !important;
+    }
+
+    .heartbeat {
+      animation: heartbeat 0.64s infinite;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0) rotate(0deg) scale(1); }
+      25% { transform: translateX(-9px) rotate(-1deg) scale(1.03); }
+      50% { transform: translateX(9px) rotate(1deg) scale(1.06); }
+      75% { transform: translateX(-6px) rotate(-1deg) scale(1.03); }
+      100% { transform: translateX(0) rotate(0deg) scale(1); }
+    }
+
+    @keyframes winnerPop {
+      0% { transform: scale(0.22) rotate(-10deg); opacity: 0.1; }
+      42% { transform: scale(1.22) rotate(4deg); opacity: 1; }
+      70% { transform: scale(0.92) rotate(-1deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes heartbeat {
+      0% { box-shadow: 0 0 0 0 rgba(255, 47, 134, 0.42); }
+      70% { box-shadow: 0 0 0 34px rgba(255, 47, 134, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 47, 134, 0); }
+    }
+
+    .status {
+      text-align: center;
+      font-size: clamp(1.25rem, 1.7vw, 2rem);
+      font-weight: 1000;
+      color: #8a0040;
+      min-height: 44px;
+      margin: 10px 0 6px;
+      line-height: 1.35;
+    }
+
+    .list-panel {
+      background: #fff7fb;
+      border: 5px solid #ffb6d7;
+      border-radius: 26px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .list-panel h3 {
+      margin: 0 0 12px;
+      font-size: clamp(1.25rem, 1.6vw, 1.9rem);
+      color: #8a0040;
+      font-weight: 1000;
+    }
+
+    .student-list {
+      min-height: 118px;
+      max-height: 255px;
+      overflow-y: auto;
+      font-size: clamp(1.05rem, 1.3vw, 1.55rem);
+      color: #3b2231;
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+
+    .student-chip {
+      display: inline-block;
+      background: white;
+      border: 3px solid #ffc1dc;
+      border-radius: 999px;
+      padding: 8px 14px;
+      margin: 5px;
+      font-weight: 950;
+    }
+
+    .picked-chip {
+      display: block;
+      background: linear-gradient(135deg, #fff7cc, #ffe6f3);
+      border: 4px solid #ff89bd;
+      border-radius: 20px;
+      padding: 12px 15px;
+      margin: 9px 0;
+      font-weight: 1000;
+      color: #7b0038;
+    }
+
+    .empty {
+      color: #8a6f7c;
+      line-height: 1.6;
+      font-weight: 850;
+    }
+
+    .tiny {
+      color: #6d4458;
+      font-size: clamp(0.95rem, 1vw, 1.18rem);
+      line-height: 1.55;
+      margin-top: 10px;
+      font-weight: 750;
+    }
+
+    .full-screen-tip {
+      text-align: center;
+      margin-top: 18px;
+      font-size: clamp(1rem, 1.15vw, 1.3rem);
+      color: #6d1842;
+      font-weight: 900;
+    }
+
+    .confetti {
+      position: fixed;
+      top: -20px;
+      opacity: 0.98;
+      animation: fall 2.4s cubic-bezier(.2,.6,.3,1) forwards;
+      z-index: 999;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-30px) rotate(0deg) scale(1);
+      }
+      100% {
+        transform: translateY(108vh) rotate(850deg) scale(0.95);
+        opacity: 0;
+      }
+    }
+
+    .burst {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 998;
+      animation: burstOut 900ms ease-out forwards;
+    }
+
+    @keyframes burstOut {
+      from {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 1;
+        box-shadow:
+          0 0 0 0 rgba(255,47,134,0.55),
+          0 0 0 0 rgba(255,217,61,0.45);
+      }
+      to {
+        transform: translate(-50%, -50%) scale(26);
+        opacity: 0;
+        box-shadow:
+          0 0 0 10px rgba(255,47,134,0),
+          0 0 0 20px rgba(255,217,61,0);
+      }
+    }
+
+    @media (max-width: 1180px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-card {
+        min-height: auto;
+      }
+
+      .result-box {
+        min-height: 270px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      body {
+        padding: 12px;
+      }
+
+      header {
+        padding: 20px 12px;
+        border-radius: 24px;
+      }
+
+      .card {
+        padding: 18px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .result-box {
+        min-height: 235px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🎲 우리 반 랜덤 학생 뽑기</h1>
+      <p class="subtitle">엑셀 명단 붙여넣기 · 중복 없이 뽑기 · TV 화면용 큰 글씨</p>
+    </header>
+
+    <main class="main-grid">
+      <section class="card">
+        <div class="section-title">1. 명단 붙여넣기</div>
+        <textarea id="nameInput" placeholder="엑셀에서 복사한 이름을 그대로 붙여넣으세요.
+
+예시 1
+김민준
+이서연
+박지호
+최하은
+
+예시 2
+김민준, 이서연, 박지호, 최하은
+
+예시 3: 엑셀 여러 칸 복사
+김민준	이서연	박지호	최하은"></textarea>
+
+        <div class="button-row">
+          <button class="secondary" onclick="registerStudents()">명단 등록</button>
+          <button class="reset" onclick="resetPickedOnly()">뽑힌 학생 초기화</button>
+          <button class="danger" onclick="clearAll()">전체 초기화</button>
+          <button class="sound" onclick="enableSound()">소리 켜기</button>
+        </div>
+
+        <div class="help">
+          <strong>사용 안내</strong><br>
+          엑셀 한 열, 엑셀 여러 칸, 줄바꿈, 쉼표, 탭으로 구분된 이름을 자동으로 인식합니다.
+          <br><br>
+          <strong>뽑힌 학생 초기화</strong>를 누르면 뽑혔던 학생들이 다시 후보로 돌아옵니다.
+        </div>
+
+        <p class="tiny">
+          ※ 브라우저 정책상 소리는 버튼을 한 번 누른 뒤부터 재생됩니다. 처음 사용 시 <strong>소리 켜기</strong>를 눌러 주세요.
+        </p>
+      </section>
+
+      <section class="card stage-card">
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-label">전체</div>
+            <div class="summary-number" id="totalCount">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">남은 학생</div>
+            <div class="summary-number" id="remainingCount">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">뽑힌 학생</div>
+            <div class="summary-number" id="pickedCount">0</div>
+          </div>
+        </div>
+
+        <div class="result-box" id="resultBox">
+          <div id="result">누가<br>뽑힐까요?</div>
+        </div>
+
+        <div class="status" id="status">명단을 등록한 뒤 버튼을 눌러 주세요.</div>
+
+        <div class="button-row">
+          <button class="primary" id="pickButton" onclick="pickStudent()">두구두구 학생 뽑기</button>
+        </div>
+
+        <div class="full-screen-tip">
+          TV 화면에서는 브라우저 전체화면 키 <strong>F11</strong>을 누르면 더 크게 보입니다.
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="list-panel">
+          <h3>✅ 남은 학생</h3>
+          <div class="student-list" id="remainingList">아직 등록된 학생이 없습니다.</div>
+        </div>
+
+        <div class="list-panel">
+          <h3>🏆 뽑힌 학생</h3>
+          <div class="student-list" id="pickedList">아직 뽑힌 학생이 없습니다.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let allStudents = [];
+    let remainingStudents = [];
+    let pickedStudents = [];
+    let isPicking = false;
+
+    let audioContext = null;
+    let soundEnabled = false;
+
+    const nameInput = document.getElementById("nameInput");
+    const result = document.getElementById("result");
+    const resultBox = document.getElementById("resultBox");
+    const totalCount = document.getElementById("totalCount");
+    const remainingCount = document.getElementById("remainingCount");
+    const pickedCount = document.getElementById("pickedCount");
+    const remainingList = document.getElementById("remainingList");
+    const pickedList = document.getElementById("pickedList");
+    const statusText = document.getElementById("status");
+    const pickButton = document.getElementById("pickButton");
+
+    function getAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioContext;
+    }
+
+    function enableSound() {
+      try {
+        const ctx = getAudioContext();
+        if (ctx.state === "suspended") {
+          ctx.resume();
+        }
+        soundEnabled = true;
+        playDing();
+        statusText.textContent = "소리가 켜졌습니다. 이제 두구두구와 띠링 소리가 납니다.";
+      } catch (error) {
+        alert("이 브라우저에서는 소리를 사용할 수 없습니다.");
+      }
+    }
+
+    function playTone(frequency, duration, type, volume) {
+      if (!soundEnabled) return;
+
+      const ctx = getAudioContext();
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      oscillator.type = type || "sine";
+      oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.15, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+
+      oscillator.start(ctx.currentTime);
+      oscillator.stop(ctx.currentTime + duration + 0.02);
+    }
+
+    function playRollingTick(speedFactor) {
+      if (!soundEnabled) return;
+      const base = 130 + Math.random() * 80;
+      const frequency = base + (speedFactor * 18);
+      playTone(frequency, 0.045, "triangle", 0.09);
+    }
+
+    function playDing() {
+      if (!soundEnabled) return;
+
+      const ctx = getAudioContext();
+
+      const notes = [
+        { f: 659.25, t: 0.00, d: 0.12 },
+        { f: 783.99, t: 0.12, d: 0.14 },
+        { f: 1046.50, t: 0.26, d: 0.28 }
+      ];
+
+      notes.forEach(note => {
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(note.f, ctx.currentTime + note.t);
+
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + note.t);
+        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + note.t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + note.t + note.d);
+
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+
+        oscillator.start(ctx.currentTime + note.t);
+        oscillator.stop(ctx.currentTime + note.t + note.d + 0.03);
+      });
+    }
+
+    function parseNames(text) {
+      return text
+        .split(/[\n\r\t,，;；]+| {2,}/)
+        .map(name => name.trim())
+        .filter(name => name.length > 0);
+    }
+
+    function removeDuplicates(list) {
+      return [...new Set(list)];
+    }
+
+    function registerStudents() {
+      if (isPicking) return;
+
+      const inputText = nameInput.value.trim();
+
+      if (!inputText) {
+        alert("학생 이름을 붙여넣어 주세요.");
+        return;
+      }
+
+      const parsedNames = parseNames(inputText);
+      allStudents = removeDuplicates(parsedNames);
+      remainingStudents = [...allStudents];
+      pickedStudents = [];
+
+      updateLists();
+
+      if (allStudents.length > 0) {
+        result.className = "";
+        resultBox.classList.remove("heartbeat");
+        result.innerHTML = "명단<br>등록 완료!";
+        statusText.textContent = allStudents.length + "명의 학생이 등록되었습니다.";
+      } else {
+        result.textContent = "이름을 인식하지 못했습니다.";
+        statusText.textContent = "명단을 다시 확인해 주세요.";
+      }
+    }
+
+    function pickStudent() {
+      if (isPicking) return;
+
+      if (!soundEnabled) {
+        try {
+          soundEnabled = true;
+          const ctx = getAudioContext();
+          if (ctx.state === "suspended") ctx.resume();
+        } catch (error) {
+          soundEnabled = false;
+        }
+      }
+
+      if (allStudents.length === 0) {
+        alert("먼저 학생 명단을 등록해 주세요.");
+        result.innerHTML = "명단을<br>먼저 등록!";
+        statusText.textContent = "명단 등록 후 추첨할 수 있습니다.";
+        return;
+      }
+
+      if (remainingStudents.length === 0) {
+        result.className = "";
+        resultBox.classList.remove("heartbeat");
+        result.innerHTML = "모두<br>뽑았어요!";
+        statusText.textContent = "다시 뽑으려면 '뽑힌 학생 초기화'를 눌러 주세요.";
+        alert("모든 학생을 한 번씩 뽑았습니다.");
+        return;
+      }
+
+      isPicking = true;
+      pickButton.disabled = true;
+      result.className = "rolling";
+      resultBox.classList.add("heartbeat");
+      statusText.textContent = "두구두구... 이름이 빠르게 지나가는 중!";
+
+      let index = 0;
+
+      const delays = [
+        26, 26, 26, 28, 28, 30, 32, 34,
+        38, 42, 48, 56, 66, 80, 98, 122,
+        150, 185, 230, 282, 345, 420
+      ];
+
+      function roll() {
+        const tempIndex = Math.floor(Math.random() * remainingStudents.length);
+        result.textContent = remainingStudents[tempIndex];
+        playRollingTick(delays.length - index);
+
+        if (index < delays.length) {
+          setTimeout(roll, delays[index]);
+          index++;
+        } else {
+          const winnerIndex = Math.floor(Math.random() * remainingStudents.length);
+          const winner = remainingStudents[winnerIndex];
+
+          remainingStudents.splice(winnerIndex, 1);
+          pickedStudents.push(winner);
+
+          result.className = "winner";
+          result.innerHTML = "🎉<br>" + escapeHtml(winner);
+          resultBox.classList.remove("heartbeat");
+          statusText.textContent = winner + " 학생이 뽑혔습니다! 남은 학생 " + remainingStudents.length + "명";
+
+          updateLists();
+          createConfettiBurst();
+          playDing();
+
+          setTimeout(() => {
+            isPicking = false;
+            pickButton.disabled = false;
+            result.className = "";
+          }, 1000);
+        }
+      }
+
+      roll();
+    }
+
+    function resetPickedOnly() {
+      if (isPicking) return;
+
+      if (allStudents.length === 0) {
+        alert("먼저 학생 명단을 등록해 주세요.");
+        return;
+      }
+
+      remainingStudents = [...allStudents];
+      pickedStudents = [];
+      updateLists();
+
+      result.className = "";
+      resultBox.classList.remove("heartbeat");
+      result.innerHTML = "후보<br>되돌림!";
+      statusText.textContent = "뽑혔던 학생들이 다시 후보로 돌아왔습니다.";
+    }
+
+    function clearAll() {
+      if (isPicking) return;
+
+      nameInput.value = "";
+      allStudents = [];
+      remainingStudents = [];
+      pickedStudents = [];
+
+      updateLists();
+
+      result.className = "";
+      resultBox.classList.remove("heartbeat");
+      result.innerHTML = "누가<br>뽑힐까요?";
+      statusText.textContent = "명단을 등록한 뒤 버튼을 눌러 주세요.";
+    }
+
+    function updateLists() {
+      totalCount.textContent = allStudents.length;
+      remainingCount.textContent = remainingStudents.length;
+      pickedCount.textContent = pickedStudents.length;
+
+      if (remainingStudents.length === 0) {
+        remainingList.innerHTML = allStudents.length === 0
+          ? '<span class="empty">아직 등록된 학생이 없습니다.</span>'
+          : '<span class="empty">남은 학생이 없습니다.</span>';
+      } else {
+        remainingList.innerHTML = remainingStudents
+          .map(name => '<span class="student-chip">' + escapeHtml(name) + '</span>')
+          .join("");
+      }
+
+      if (pickedStudents.length === 0) {
+        pickedList.innerHTML = '<span class="empty">아직 뽑힌 학생이 없습니다.</span>';
+      } else {
+        pickedList.innerHTML = pickedStudents
+          .map((name, index) => '<span class="picked-chip">' + (index + 1) + '번째  ' + escapeHtml(name) + '</span>')
+          .join("");
+      }
+    }
+
+    function createConfettiBurst() {
+      const burst = document.createElement("div");
+      burst.className = "burst";
+      burst.style.background = "rgba(255, 47, 134, 0.55)";
+      document.body.appendChild(burst);
+      setTimeout(() => burst.remove(), 950);
+
+      const colors = ["#ff2f86", "#ff7ab9", "#ffd93d", "#7b2cff", "#246bfe", "#00a86b", "#ff6b00"];
+
+      for (let i = 0; i < 130; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+
+        const size = 10 + Math.random() * 18;
+        piece.style.width = size + "px";
+        piece.style.height = (size * 1.35) + "px";
+        piece.style.left = (10 + Math.random() * 80) + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 0.22 + "s";
+        piece.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+        piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "5px";
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+          piece.remove();
+        }, 2700);
+      }
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    updateLists();
+  </script>
+</body>
+</html>
